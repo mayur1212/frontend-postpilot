@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { color, radius } from "@/constants/theme";
 import { client, isWeb, mediaHeaders, mediaUri } from "@/services/api";
+import { isAxiosError } from "axios";
 import type { GeneratedContent, Post, PostStatus } from "@/types/api";
 import { formatDate } from "@/utils/date";
 import { initials, splitTags } from "@/utils/forms";
@@ -20,12 +21,30 @@ export function PostImage({ path, thumbnail }: { path: string | null; thumbnail?
     const controller = new AbortController();
     let uri: string | undefined;
     void client.get<Blob>(path.replace(/^\/api/, ""), { responseType: "blob", signal: controller.signal })
-      .then(({ data }) => {
+      .then(({ data, headers, status }) => {
         if (controller.signal.aborted) return;
+        if (__DEV__) console.info("[PostPilot image] media response received", {
+          path, status, contentType: headers["content-type"], blobType: data.type, bytes: data.size,
+        });
         uri = URL.createObjectURL(data);
         setWebImage({ path, uri });
       })
-      .catch(() => { if (!controller.signal.aborted) setError(path); });
+      .catch((failure: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(path);
+        if (__DEV__) {
+          if (isAxiosError(failure)) {
+            console.error("[PostPilot image] media request failed", {
+              path, status: failure.response?.status, code: failure.code,
+              message: failure.response?.data?.error?.message || failure.message,
+            });
+          } else {
+            console.error("[PostPilot image] media request failed", {
+              path, message: failure instanceof Error ? failure.message : String(failure),
+            });
+          }
+        }
+      });
     return () => {
       controller.abort();
       if (uri) URL.revokeObjectURL(uri);
@@ -37,7 +56,12 @@ export function PostImage({ path, thumbnail }: { path: string | null; thumbnail?
   return <View style={[styles.image, thumbnail && styles.thumb]}>
     {source && error !== path ? (
       <Image source={source} accessibilityLabel="Post image" style={StyleSheet.absoluteFill}
-        cachePolicy="none" contentFit="cover" onError={() => setError(path)} />
+        cachePolicy="none" contentFit="cover" onError={(event) => {
+          setError(path);
+          if (__DEV__) console.error("[PostPilot image] browser failed to decode media response", {
+            path, message: event.error,
+          });
+        }} />
     ) : <Icon name={path && error === path ? "alert-circle-outline" : "image-outline"}
       size={thumbnail ? 21 : 34} tint={color.muted} />}
     {!!path && error === path && !thumbnail && <Body subtle>Image unavailable.</Body>}

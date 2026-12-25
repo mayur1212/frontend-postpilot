@@ -1,9 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import { PostImage } from "@/components/post";
 import { Body, Button, Card, Empty, Field, Heading, Notice, Screen, SectionTitle } from "@/components/ui";
 import { useAction } from "@/hooks/async";
 import { downloadImage } from "@/services/download-image";
+import { apiError } from "@/services/api";
 import { aiApi } from "@/services/postpilot";
 import { composerActions, useAppDispatch, useAppSelector } from "@/store";
 
@@ -32,7 +34,16 @@ export default function ImageEditor() {
           setBusyLabel("generate");
           try {
             const { imagePrompt, title, description } = draft;
-            dispatch(composerActions.change(await aiApi.image({ imagePrompt, title, description }, regenerate)));
+            const generated = await aiApi.image({ imagePrompt, title, description }, regenerate);
+            if (__DEV__) console.info("[PostPilot image] generation completed", { imageId: generated.imageId });
+            dispatch(composerActions.change(generated));
+          } catch (failure) {
+            if (__DEV__) console.error("[PostPilot image] generation failed", {
+              status: isAxiosError(failure) ? failure.response?.status : undefined,
+              code: isAxiosError(failure) ? failure.response?.data?.error?.code || failure.code : undefined,
+              message: apiError(failure),
+            });
+            throw failure;
           } finally { setBusyLabel(null); }
         })} />
       {busyLabel === "generate" && <Body subtle>Image generation can take up to three minutes.</Body>}
@@ -45,7 +56,16 @@ export default function ImageEditor() {
         busy={busyLabel === "download"} onPress={() => void action.run(async () => {
           if (!draft.imageUrl) return;
           setBusyLabel("download");
-          try { setSaved(await downloadImage(draft.imageUrl)); } finally { setBusyLabel(null); }
+          try {
+            setSaved(await downloadImage(draft.imageUrl));
+          } catch (failure) {
+            if (__DEV__) console.error("[PostPilot image] download failed", {
+              status: isAxiosError(failure) ? failure.response?.status : undefined,
+              code: isAxiosError(failure) ? failure.response?.data?.error?.code || failure.code : undefined,
+              message: apiError(failure),
+            });
+            throw failure;
+          } finally { setBusyLabel(null); }
         })} />
     </Card>}
     <Button label="Preview post" icon="arrow-forward" disabled={action.busy} onPress={() => { if (from === "preview" && router.canGoBack()) router.back(); else router.push("/preview"); }} />
