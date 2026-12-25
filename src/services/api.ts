@@ -10,7 +10,11 @@ function defaultHost() {
   if (metroHost && !["localhost", "127.0.0.1"].includes(metroHost)) return metroHost;
   return Platform.OS === "android" ? "10.0.2.2" : "localhost";
 }
-const endpoint = (process.env.EXPO_PUBLIC_API_URL?.trim() || `http://${defaultHost()}:5000/api`).replace(/\/+$/, "");
+const useNetlifySameOriginApi = isWeb && !__DEV__ && typeof window !== "undefined" &&
+  window.location.hostname === "tangerine-marzipan-1187f3.netlify.app";
+const endpoint = (useNetlifySameOriginApi
+  ? "/api"
+  : process.env.EXPO_PUBLIC_API_URL?.trim() || `http://${defaultHost()}:5000/api`).replace(/\/+$/, "");
 export const API_URL = endpoint.endsWith("/api") ? endpoint : `${endpoint}/api`;
 
 type Request = AxiosRequestConfig & { sessionEpoch?: number; publicAuth?: boolean };
