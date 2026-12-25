@@ -25,8 +25,9 @@ export default function Create() {
   const canStartNew = Boolean(draft.id || haveContent || draft.topic);
   function generate() {
     void action.run(async () => {
-      if (!draft.topic.trim()) throw new Error("Enter a topic or content idea.");
-      const { topic, contentCategory, writingStyle, additionalInstructions, title, description, callToAction } = draft;
+      const topic = draft.topic.trim() || (haveContent ? draft.title.trim() : "");
+      if (!topic) throw new Error("Enter a topic or content idea.");
+      const { contentCategory, writingStyle, additionalInstructions, title, description, callToAction } = draft;
       const generated = await aiApi.content({
         topic, contentCategory, writingStyle, additionalInstructions,
         ...(haveContent && title.trim() && description.trim() && callToAction.trim()
@@ -57,7 +58,7 @@ export default function Create() {
       <Field label="Additional instructions" value={draft.additionalInstructions} multiline maxLength={1400}
         onChangeText={(additionalInstructions) => change({ additionalInstructions })}
         placeholder="Include details you want the AI to mention" />
-      {!haveContent && <Notice message={action.error} />}
+      <Notice message={action.error} />
       <Button label={haveContent ? "Regenerate content" : "Generate content"} icon="sparkles-outline" busy={action.busy} onPress={generate} />
     </Card>
     {haveContent && <Card>
@@ -70,7 +71,7 @@ export default function Create() {
           setMessage("Copied to clipboard.");
         })} disabled={action.busy} />
       </View>
-      <Notice message={action.error} /><Notice message={message} kind="success" />
+      <Notice message={message} kind="success" />
       <Button label={draft.id ? "Save changes" : "Save as draft"} variant="secondary" disabled={action.busy} onPress={() => void action.run(async () => {
         checkContent(draft);
         await saveComposer();
