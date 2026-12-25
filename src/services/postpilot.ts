@@ -34,10 +34,25 @@ export const aiApi = {
     request<GeneratedContent>({
       url: `/ai/${regenerate ? "regenerate" : "generate"}-content`, method: "POST", data, timeout: 45000,
     }),
-  image: (data: ImageInput, regenerate: boolean) =>
-    request<GeneratedImage>({
-      url: `/ai/${regenerate ? "regenerate" : "generate"}-image`, method: "POST", data, timeout: 220000,
-    }),
+  async image(data: ImageInput, regenerate: boolean) {
+    const started = await request<GeneratedImage | { jobId: string; status: "pending" }>({
+      url: `/ai/${regenerate ? "regenerate" : "generate"}-image`, method: "POST", data, timeout: 20000,
+    });
+    if (!("jobId" in started)) return started;
+
+    const deadline = Date.now() + 13 * 60 * 1000;
+    while (Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const job = await get<{ status: "pending" | "completed" | "failed"; imageId?: string; imageUrl?: string; message?: string }>(
+        `/ai/image-jobs/${started.jobId}`,
+      );
+      if (job.status === "completed" && job.imageId && job.imageUrl) {
+        return { imageId: job.imageId, imageUrl: job.imageUrl };
+      }
+      if (job.status === "failed") throw new Error(job.message || "Image generation failed. Try again.");
+    }
+    throw new Error("Image generation is taking too long. Check your posts before trying again.");
+  },
 };
 
 export const postsApi = {
