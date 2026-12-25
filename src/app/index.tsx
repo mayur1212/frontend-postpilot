@@ -1,98 +1,37 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
+import { Body, Brand, Button, Icon, Screen, layout } from "@/components/ui";
+import { color, radius } from "@/constants/theme";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+export default function Welcome() {
+  return <Screen centered>
+    <Brand />
+    <View style={styles.art}>
+      <View style={styles.orbitOuter} /><View style={styles.orbitInner} />
+      <View style={styles.artRow}>
+        <View style={styles.tile}><Icon name="sparkles-outline" tint="#DACEFF" size={32} /></View>
+        <Icon name="arrow-forward" tint="#B4A4EF" />
+        <View style={styles.activeTile}><Icon name="calendar-outline" tint={color.white} size={40} /></View>
+        <Icon name="arrow-forward" tint="#B4A4EF" />
+        <View style={styles.tile}><Icon name="paper-plane-outline" tint="#DACEFF" size={31} /></View>
+      </View>
+    </View>
+    <View style={layout.stack}>
+      <Text accessibilityRole="header" style={styles.headline}>Create. Schedule.{ "\n" }<Text style={styles.accent}>Publish.</Text></Text>
+      <Body subtle>Turn an idea into a post with AI, then schedule it to publish to your business feed.</Body>
+    </View>
+    <Button label="Get started" icon="arrow-forward" onPress={() => router.push("/register")} />
+    <Button label="Sign in" variant="secondary" onPress={() => router.push("/login")} />
+  </Screen>;
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  art: { height: 200, borderRadius: radius.large, backgroundColor: color.navy, overflow: "hidden",
+    alignItems: "center", justifyContent: "center" },
+  orbitOuter: { position: "absolute", width: 282, height: 282, borderWidth: 1, borderColor: "#624B91", borderRadius: 160 },
+  orbitInner: { position: "absolute", width: 190, height: 190, borderWidth: 1, borderColor: "#5C4586", borderRadius: 140 },
+  artRow: { flexDirection: "row", alignItems: "center", gap: 9 },
+  tile: { width: 57, height: 57, borderRadius: 17, backgroundColor: "#49316A", alignItems: "center", justifyContent: "center" },
+  activeTile: { width: 76, height: 76, borderRadius: 22, backgroundColor: color.primary, alignItems: "center", justifyContent: "center" },
+  headline: { fontSize: 45, lineHeight: 48, fontWeight: "900", letterSpacing: -2.4, color: color.ink },
+  accent: { color: color.primary },
 });

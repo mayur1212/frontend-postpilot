@@ -1,65 +1,28 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
-} as const;
-
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
-
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
-
-export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
-} as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;
+export const color = {
+  background: "#F7F8FC",
+  surface: "#FFFFFF",
+  ink: "#1D1837",
+  muted: "#625E75",
+  border: "#E6E3EF",
+  primary: "#6242E6",
+  primaryDark: "#482ABA",
+  lavender: "#EFEAFF",
+  navy: "#241942",
+  white: "#FFFFFF",
+  green: "#08775B",
+  mint: "#DDF7ED",
+  amber: "#8C4E08",
+  cream: "#FFF2D7",
+  red: "#B42349",
+  rose: "#FCE8EE",
+};
+export const radius = { small: 12, medium: 18, large: 28 };
+export const businessCategories = [
+  "Restaurant", "Gym and Fitness", "Cafe", "Real Estate", "Education", "Healthcare",
+  "Clothing and Fashion", "Beauty Salon", "IT Services", "Travel and Tourism", "E-commerce", "Bakery", "Other",
+];
+export const contentCategories = [
+  "Educational", "Promotional", "Informational", "Motivational", "Product Announcement",
+  "Festival Offer", "Business Update",
+];
+export const writingStyles = ["Professional", "Friendly", "Casual", "Creative", "Persuasive", "Formal"];
