@@ -11,7 +11,7 @@ function defaultHost() {
   return Platform.OS === "android" ? "10.0.2.2" : "localhost";
 }
 const useNetlifySameOriginApi = isWeb && !__DEV__ && typeof window !== "undefined" &&
-  window.location.hostname === "tangerine-marzipan-1187f3.netlify.app";
+  window.location.hostname === "bespoke-mooncake-bc6be4.netlify.app";
 const endpoint = (useNetlifySameOriginApi
   ? "/api"
   : process.env.EXPO_PUBLIC_API_URL?.trim() || `http://${defaultHost()}:5000/api`).replace(/\/+$/, "");
